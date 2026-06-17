@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduQuiz</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#f4f6fb;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow-y:auto;
+    padding:20px;
+}
+
+.quiz-container{
+    width:90%;
+    max-width:700px;
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 5px 20px rgba(0,0,0,.15);
+    max-height:90vh;
+    overflow-y:auto;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+.timer{
+    color:#ef4444;
+    font-weight:bold;
+}
+
+.score{
+    color:#4f46e5;
+    font-weight:bold;
+}
+
+.question{
+    font-size:22px;
+    margin-bottom:20px;
+}
+
+.answer{
+    width:100%;
+    padding:15px;
+    margin:10px 0;
+    border:none;
+    border-radius:10px;
+    background:#e5e7eb;
+    cursor:pointer;
+    text-align:left;
+    font-size:16px;
+    transition:.2s;
+}
+
+.answer:hover{
+    background:#d1d5db;
+}
+
+.correct{
+    background:#22c55e !important;
+    color:white;
+}
+
+.wrong{
+    background:#ef4444 !important;
+    color:white;
+}
+
+.info{
+    margin-bottom:15px;
+    color:#666;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+<div class="quiz-container" id="quizScreen">
+
+    <div class="header">
+        <div class="score">
+            Skor: <span id="score">0</span>
+        </div>
+
+        <div class="timer">
+            ⏳ <span id="time">10</span>
+        </div>
+    </div>
+
+    <div class="info" id="quizTitle"></div>
+
+    <div class="question" id="question"></div>
+
+    <div id="answers"></div>
+
+</div>
+
+<div id="resultScreen" style="display:none;">
+
+    <div class="quiz-container">
+
+        <h2 style="text-align:center;margin-bottom:20px;">
+            🎉 Quiz Selesai
+        </h2>
+
+        <div style="text-align:center;">
+
+            <h3>
+                Skor: <span id="finalScore"></span>
+            </h3>
+
+            <h3>
+                Persentase:
+                <span id="percentage"></span>%
+            </h3>
+
+            <h3>
+                Benar:
+                <span id="correctCount"></span>/10
+            </h3>
+
+        </div>
+
+        <hr style="margin:20px 0;">
+
+        <h3>🏆 Leaderboard</h3>
+
+        <div
+            id="finalLeaderboard"
+            style="
+            max-height:250px;
+            overflow-y:auto;
+            ">
+        </div>
+
+        <button
+        onclick="window.location.href='index.html'"
+        style="
+        width:100%;
+        margin-top:20px;
+        padding:15px;
+        border:none;
+        border-radius:10px;
+        background:#4f46e5;
+        color:white;
+        font-size:16px;
+        cursor:pointer;
+        ">
+        Kembali ke Beranda
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const subject =
+localStorage.getItem("currentSubject");
+
+const level =
+localStorage.getItem("currentLevel");
+
+document.getElementById("quizTitle").innerText =
+`${subject} - Level ${level}`;
+
+let score = 0;
+let correctAnswers = 0;
+let currentQuestion = 0;
+let timeLeft = 10;
+let timer;
+
+const quizData = {
+
+Matematika: {
+
+1: [
+
+{
+question:"12 + 8 = ?",
+answers:["18","19","20","21"],
+correct:2
+},
+{
+question:"25 - 9 = ?",
+answers:["14","15","16","17"],
+correct:2
+},
+{
+question:"6 × 4 = ?",
+answers:["20","22","24","26"],
+correct:2
+},
+{
+question:"35 ÷ 5 = ?",
+answers:["5","6","7","8"],
+correct:2
+},
+{
+question:"1 jam = ... menit",
+answers:["30","45","60","90"],
+correct:2
+},
+{
+question:"Setengah ditulis ...",
+answers:["1/2","1/3","2/3","2/2"],
+correct:0
+},
+{
+question:"Bilangan genap adalah ...",
+answers:["11","13","16","19"],
+correct:2
+},
+{
+question:"100 + 150 = ?",
+answers:["200","250","300","350"],
+correct:1
+},
+{
+question:"9 × 5 = ?",
+answers:["40","45","50","55"],
+correct:1
+},
+{
+question:"80 - 25 = ?",
+answers:["45","50","55","60"],
+correct:2
+}
+
+],
+
+2: [
+
+{
+question:"25% dari 100 = ?",
+answers:["20","25","30","35"],
+correct:1
+},
+{
+question:"FPB 12 dan 18 = ?",
+answers:["4","5","6","8"],
+correct:2
+},
+{
+question:"KPK 4 dan 6 = ?",
+answers:["12","18","24","30"],
+correct:0
+},
+{
+question:"0,5 = ...",
+answers:["1/2","1/3","2/3","3/4"],
+correct:0
+},
+{
+question:"15 × 8 = ?",
+answers:["110","115","120","125"],
+correct:2
+},
+{
+question:"Luas persegi sisi 5 cm = ?",
+answers:["20","25","30","35"],
+correct:1
+},
+{
+question:"Sudut siku-siku = ?",
+answers:["45°","90°","180°","360°"],
+correct:1
+},
+{
+question:"3/5 + 1/5 = ?",
+answers:["2/5","3/5","4/5","5/5"],
+correct:2
+},
+{
+question:"Bilangan prima adalah ...",
+answers:["12","15","17","21"],
+correct:2
+},
+{
+question:"900 - 350 = ?",
+answers:["450","500","550","600"],
+correct:2
+}
+
+],
+
+3: [
+
+{
+question:"(-3) + 8 = ?",
+answers:["4","5","6","7"],
+correct:1
+},
+{
+question:"3x = 15, x = ?",
+answers:["3","4","5","6"],
+correct:2
+},
+{
+question:"2² = ?",
+answers:["2","4","6","8"],
+correct:1
+},
+{
+question:"√81 = ?",
+answers:["7","8","9","10"],
+correct:2
+},
+{
+question:"2x + 3 = 11, x = ?",
+answers:["2","3","4","5"],
+correct:2
+},
+{
+question:"Rata-rata 4, 6, 8 = ?",
+answers:["5","6","7","8"],
+correct:1
+},
+{
+question:"5² = ?",
+answers:["15","20","25","30"],
+correct:2
+},
+{
+question:"(-10) + 4 = ?",
+answers:["-8","-7","-6","-5"],
+correct:2
+},
+{
+question:"20% dari 50 = ?",
+answers:["5","10","15","20"],
+correct:1
+},
+{
+question:"4x = 28, x = ?",
+answers:["6","7","8","9"],
+correct:1
+}
+
+]
+
+},
+
+IPA: {
+
+1: [
+
+{
+question:"Manusia bernapas dengan ...",
+answers:["Paru-paru","Jantung","Lambung","Ginjal"],
+correct:0
+},
+{
+question:"Tumbuhan membuat makanan di ...",
+answers:["Akar","Batang","Daun","Bunga"],
+correct:2
+},
+{
+question:"Air membeku menjadi ...",
+answers:["Uap","Es","Embun","Salju"],
+correct:1
+},
+{
+question:"Bintang yang paling dekat dengan Bumi adalah ...",
+answers:["Mars","Matahari","Bulan","Venus"],
+correct:1
+},
+{
+question:"Hewan yang bertelur adalah ...",
+answers:["Kucing","Ayam","Sapi","Kelinci"],
+correct:1
+},
+{
+question:"Indra untuk melihat adalah ...",
+answers:["Telinga","Hidung","Mata","Lidah"],
+correct:2
+},
+{
+question:"Siang hari terasa terang karena ...",
+answers:["Bulan","Bintang","Matahari","Awan"],
+correct:2
+},
+{
+question:"Bagian tumbuhan yang menyerap air adalah ...",
+answers:["Daun","Akar","Bunga","Buah"],
+correct:1
+},
+{
+question:"Hewan pemakan tumbuhan disebut ...",
+answers:["Karnivora","Omnivora","Herbivora","Predator"],
+correct:2
+},
+{
+question:"Planet tempat kita tinggal adalah ...",
+answers:["Mars","Venus","Bumi","Jupiter"],
+correct:2
+}
+
+],
+
+2: [
+
+{
+question:"Perubahan air menjadi uap disebut ...",
+answers:["Membeku","Menguap","Mencair","Mengembun"],
+correct:1
+},
+{
+question:"Gaya yang menarik benda ke bawah adalah ...",
+answers:["Magnet","Gesek","Gravitasi","Pegas"],
+correct:2
+},
+{
+question:"Fotosintesis memerlukan ...",
+answers:["Cahaya matahari","Batu","Pasir","Angin"],
+correct:0
+},
+{
+question:"Tulang berfungsi untuk ...",
+answers:["Bernapas","Menopang tubuh","Mencerna","Memompa darah"],
+correct:1
+},
+{
+question:"Planet terbesar di tata surya adalah ...",
+answers:["Mars","Bumi","Jupiter","Saturnus"],
+correct:2
+},
+{
+question:"Darah dipompa oleh ...",
+answers:["Paru-paru","Jantung","Hati","Ginjal"],
+correct:1
+},
+{
+question:"Sumber energi utama Bumi adalah ...",
+answers:["Bulan","Air","Matahari","Angin"],
+correct:2
+},
+{
+question:"Hewan yang mengalami metamorfosis adalah ...",
+answers:["Kucing","Ayam","Kupu-kupu","Sapi"],
+correct:2
+},
+{
+question:"Benda yang dapat ditarik magnet adalah ...",
+answers:["Kayu","Plastik","Besi","Kertas"],
+correct:2
+},
+{
+question:"Perubahan es menjadi air disebut ...",
+answers:["Menguap","Membeku","Mencair","Mengembun"],
+correct:2
+}
+
+],
+
+3: [
+
+{
+question:"Satuan gaya adalah ...",
+answers:["Watt","Newton","Volt","Joule"],
+correct:1
+},
+{
+question:"Organ penyaring darah adalah ...",
+answers:["Paru-paru","Jantung","Ginjal","Lambung"],
+correct:2
+},
+{
+question:"Planet merah adalah ...",
+answers:["Venus","Mars","Saturnus","Merkurius"],
+correct:1
+},
+{
+question:"Zat hijau daun disebut ...",
+answers:["Klorofil","Hemoglobin","Insulin","Protein"],
+correct:0
+},
+{
+question:"Percepatan gravitasi Bumi sekitar ...",
+answers:["9,8 m/s²","5 m/s²","20 m/s²","1 m/s²"],
+correct:0
+},
+{
+question:"Sel merupakan unit terkecil ...",
+answers:["Planet","Makhluk hidup","Atom","Jaringan"],
+correct:1
+},
+{
+question:"Energi listrik dapat diubah menjadi ...",
+answers:["Cahaya","Panas","Gerak","Semua benar"],
+correct:3
+},
+{
+question:"Lapisan atmosfer tempat cuaca terjadi adalah ...",
+answers:["Stratosfer","Troposfer","Mesosfer","Termosfer"],
+correct:1
+},
+{
+question:"Hewan berdarah panas adalah ...",
+answers:["Ikan","Katak","Burung","Kadal"],
+correct:2
+},
+{
+question:"pH 7 bersifat ...",
+answers:["Asam","Basa","Netral","Korosif"],
+correct:2
+}
+
+]
+
+},
+
+IPS: {
+
+1: [
+
+{
+question:"Presiden pertama Indonesia adalah ...",
+answers:["Soeharto","Soekarno","Habibie","Jokowi"],
+correct:1
+},
+{
+question:"Bendera Indonesia berwarna ...",
+answers:["Merah Putih","Merah Biru","Putih Hijau","Biru Putih"],
+correct:0
+},
+{
+question:"Ibu kota Indonesia adalah ...",
+answers:["Bandung","Surabaya","Jakarta","Medan"],
+correct:2
+},
+{
+question:"Lambang negara Indonesia adalah ...",
+answers:["Harimau","Garuda Pancasila","Elang","Rajawali"],
+correct:1
+},
+{
+question:"Pulau terbesar di Indonesia adalah ...",
+answers:["Jawa","Sumatra","Kalimantan","Bali"],
+correct:2
+},
+{
+question:"Hari Kemerdekaan Indonesia adalah tanggal ...",
+answers:["1 Juni","17 Agustus","28 Oktober","10 November"],
+correct:1
+},
+{
+question:"Pancasila memiliki ... sila",
+answers:["3","4","5","6"],
+correct:2
+},
+{
+question:"Mata uang Indonesia adalah ...",
+answers:["Ringgit","Rupiah","Baht","Dollar"],
+correct:1
+},
+{
+question:"Provinsi Bali terkenal dengan ...",
+answers:["Candi","Pantai","Gunung Salju","Sungai Nil"],
+correct:1
+},
+{
+question:"Laut lebih luas daripada ...",
+answers:["Samudra","Sungai","Benua","Langit"],
+correct:1
+}
+
+],
+
+2: [
+
+{
+question:"Sumpah Pemuda terjadi tahun ...",
+answers:["1908","1928","1945","1965"],
+correct:1
+},
+{
+question:"ASEAN didirikan tahun ...",
+answers:["1967","1970","1980","1990"],
+correct:0
+},
+{
+question:"Benua terbesar adalah ...",
+answers:["Afrika","Asia","Eropa","Amerika"],
+correct:1
+},
+{
+question:"Gunung tertinggi di Indonesia adalah ...",
+answers:["Merapi","Semeru","Puncak Jaya","Kerinci"],
+correct:2
+},
+{
+question:"Pahlawan emansipasi wanita adalah ...",
+answers:["Cut Nyak Dien","R.A. Kartini","Dewi Sartika","Martha Christina"],
+correct:1
+},
+{
+question:"Kegiatan menjual barang disebut ...",
+answers:["Produksi","Distribusi","Konsumsi","Perdagangan"],
+correct:3
+},
+{
+question:"Selat yang memisahkan Jawa dan Sumatra adalah ...",
+answers:["Malaka","Karimata","Sunda","Makassar"],
+correct:2
+},
+{
+question:"Penduduk yang tinggal di desa banyak bekerja sebagai ...",
+answers:["Pilot","Petani","Dokter","Programmer"],
+correct:1
+},
+{
+question:"Negara tetangga Indonesia di utara adalah ...",
+answers:["Australia","Malaysia","Timor Leste","Papua Nugini"],
+correct:1
+},
+{
+question:"Candi Borobudur berada di ...",
+answers:["Jawa Tengah","Jawa Barat","Bali","Sumatra"],
+correct:0
+}
+
+],
+
+3: [
+
+{
+question:"Proklamasi Kemerdekaan dibacakan pada tahun ...",
+answers:["1942","1945","1949","1950"],
+correct:1
+},
+{
+question:"BPK merupakan lembaga yang memeriksa ...",
+answers:["Pendidikan","Keuangan negara","Kesehatan","Pertanian"],
+correct:1
+},
+{
+question:"Garis khatulistiwa membelah benua ...",
+answers:["Asia","Afrika","Eropa","Australia"],
+correct:1
+},
+{
+question:"Inflasi adalah kenaikan ...",
+answers:["Penduduk","Harga barang","Pajak","Ekspor"],
+correct:1
+},
+{
+question:"Lembaga legislatif Indonesia adalah ...",
+answers:["Mahkamah Agung","DPR","BPK","KPU"],
+correct:1
+},
+{
+question:"Ekspor berarti menjual barang ke ...",
+answers:["Dalam negeri","Luar negeri","Pasar tradisional","Gudang"],
+correct:1
+},
+{
+question:"Benua terkecil adalah ...",
+answers:["Afrika","Australia","Eropa","Amerika"],
+correct:1
+},
+{
+question:"Konferensi Asia Afrika berlangsung di ...",
+answers:["Jakarta","Bandung","Yogyakarta","Surabaya"],
+correct:1
+},
+{
+question:"WTO bergerak di bidang ...",
+answers:["Perdagangan","Pendidikan","Olahraga","Kesehatan"],
+correct:0
+},
+{
+question:"Pemilu di Indonesia dilaksanakan setiap ... tahun",
+answers:["3","4","5","6"],
+correct:2
+}
+
+]
+
+},
+
+English: {
+
+1: [
+
+{
+question:"'Cat' berarti ...",
+answers:["Anjing","Kucing","Burung","Ikan"],
+correct:1
+},
+{
+question:"'Book' berarti ...",
+answers:["Pensil","Meja","Buku","Tas"],
+correct:2
+},
+{
+question:"Bahasa Inggris 'apel' adalah ...",
+answers:["Apple","Orange","Banana","Grape"],
+correct:0
+},
+{
+question:"'Red' berarti ...",
+answers:["Merah","Biru","Hijau","Kuning"],
+correct:0
+},
+{
+question:"'One, Two, ...'",
+answers:["Five","Four","Three","Six"],
+correct:2
+},
+{
+question:"'Teacher' adalah ...",
+answers:["Dokter","Guru","Petani","Polisi"],
+correct:1
+},
+{
+question:"'Good morning' berarti ...",
+answers:["Selamat malam","Selamat sore","Selamat pagi","Sampai jumpa"],
+correct:2
+},
+{
+question:"'Dog' berarti ...",
+answers:["Kucing","Burung","Kelinci","Anjing"],
+correct:3
+},
+{
+question:"Bahasa Inggris 'air' adalah ...",
+answers:["Fire","Water","Wind","Earth"],
+correct:1
+},
+{
+question:"'Thank you' berarti ...",
+answers:["Maaf","Tolong","Terima kasih","Permisi"],
+correct:2
+}
+
+],
+
+2: [
+
+{
+question:"Lawan kata 'big' adalah ...",
+answers:["Tall","Small","Fast","Long"],
+correct:1
+},
+{
+question:"'I ... a student.'",
+answers:["am","is","are","be"],
+correct:0
+},
+{
+question:"Bentuk jamak dari 'book' adalah ...",
+answers:["Bookes","Books","Books'","Book"],
+correct:1
+},
+{
+question:"'She ... my friend.'",
+answers:["am","are","is","be"],
+correct:2
+},
+{
+question:"Bahasa Inggris 'rumah' adalah ...",
+answers:["School","House","Building","Room"],
+correct:1
+},
+{
+question:"'Monday' adalah hari ...",
+answers:["Senin","Selasa","Rabu","Kamis"],
+correct:0
+},
+{
+question:"'Eat' berarti ...",
+answers:["Minum","Tidur","Makan","Belajar"],
+correct:2
+},
+{
+question:"'Blue' adalah warna ...",
+answers:["Merah","Hijau","Biru","Hitam"],
+correct:2
+},
+{
+question:"'We ... happy.'",
+answers:["am","is","are","be"],
+correct:2
+},
+{
+question:"Bahasa Inggris 'sekolah' adalah ...",
+answers:["Class","School","Library","Office"],
+correct:1
+}
+
+],
+
+3: [
+
+{
+question:"Past tense dari 'go' adalah ...",
+answers:["Goed","Gone","Went","Going"],
+correct:2
+},
+{
+question:"'They ... football now.'",
+answers:["play","plays","are playing","played"],
+correct:2
+},
+{
+question:"Sinonim 'happy' adalah ...",
+answers:["Sad","Glad","Angry","Tired"],
+correct:1
+},
+{
+question:"'I have ... apple.'",
+answers:["a","an","the","is"],
+correct:1
+},
+{
+question:"Past tense dari 'eat' adalah ...",
+answers:["Ate","Eated","Eating","Eats"],
+correct:0
+},
+{
+question:"Antonim 'hot' adalah ...",
+answers:["Warm","Cold","Cool","Dry"],
+correct:1
+},
+{
+question:"'She ... to school every day.'",
+answers:["go","goes","going","went"],
+correct:1
+},
+{
+question:"'Beautiful' berarti ...",
+answers:["Cepat","Cantik","Tinggi","Kuat"],
+correct:1
+},
+{
+question:"'What is your name?' berarti ...",
+answers:["Siapa namamu?","Di mana rumahmu?","Apa hobimu?","Siapa temanmu?"],
+correct:0
+},
+{
+question:"Past tense dari 'see' adalah ...",
+answers:["Saw","Seen","Seed","Seeing"],
+correct:0
+}
+
+]
+
+}
+
+};
+
+const questions =
+quizData?.[subject]?.[level] || [];
+
+function loadQuestion(){
+
+    clearInterval(timer);
+
+    timeLeft = 10;
+
+    document.getElementById("time").innerText =
+    timeLeft;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("question").innerText =
+    q.question;
+
+    const answersDiv =
+    document.getElementById("answers");
+
+    answersDiv.innerHTML = "";
+
+    q.answers.forEach((answer,index)=>{
+
+        const btn =
+        document.createElement("button");
+
+        btn.className = "answer";
+        btn.innerText = answer;
+
+        btn.onclick = () =>
+        checkAnswer(index);
+
+        answersDiv.appendChild(btn);
+    });
+
+    timer = setInterval(()=>{
+
+        timeLeft--;
+
+        document.getElementById("time").innerText =
+        timeLeft;
+
+        if(timeLeft <= 0){
+
+            clearInterval(timer);
+
+            revealAnswer(-1);
+        }
+
+    },1000);
+}
+
+function checkAnswer(selected){
+
+    clearInterval(timer);
+
+    revealAnswer(selected);
+}
+
+function revealAnswer(selected){
+
+    const q = questions[currentQuestion];
+
+    const buttons =
+    document.querySelectorAll(".answer");
+
+    buttons.forEach((btn,index)=>{
+
+        btn.disabled = true;
+
+        if(index === q.correct){
+
+            btn.classList.add("correct");
+        }
+
+        if(
+            selected !== -1 &&
+            index === selected &&
+            selected !== q.correct
+        ){
+            btn.classList.add("wrong");
+        }
+    });
+
+    if(selected === q.correct){
+
+        score += 10;
+        correctAnswers++;
+
+        document.getElementById("score")
+        .innerText = score;
+    }
+
+    setTimeout(()=>{
+
+        currentQuestion++;
+
+        if(currentQuestion < questions.length){
+
+            loadQuestion();
+
+        }else{
+
+            finishQuiz(score);
+        }
+
+    },1500);
+}
+
+function launchConfetti(){
+
+    const duration = 1500;
+    const end = Date.now() + duration;
+
+    (function frame(){
+
+        confetti({
+            particleCount: 5,
+            spread: 70,
+            origin: { y: 0.6 }
+        });
+
+        if(Date.now() < end){
+            requestAnimationFrame(frame);
+        }
+
+    })();
+}
+
+function finishQuiz(score){
+
+    launchConfetti();
+
+    const username =
+    localStorage.getItem("username");
+
+    let totalScore =
+    parseInt(
+        localStorage.getItem(
+            username + "_totalScore"
+        )
+    ) || 0;
+
+    totalScore += score;
+
+    localStorage.setItem(
+    username + "_totalScore",
+    totalScore
+    );
+
+    let history =
+    JSON.parse(
+        localStorage.getItem(
+            username + "_history"
+        )
+    ) || [];
+
+    history.push({
+        subject: localStorage.getItem("currentSubject"),
+        level: localStorage.getItem("currentLevel"),
+        score: score,
+        date: new Date().toLocaleDateString()
+    });
+
+    localStorage.setItem(
+        username + "_history",
+        JSON.stringify(history)
+    );
+
+    let leaderboard =
+    JSON.parse(localStorage.getItem("leaderboard")) || [];
+
+    const index =
+    leaderboard.findIndex(
+        p => p.name === username
+    );
+
+    if(index >= 0){
+        leaderboard[index].score = totalScore;
+    }else{
+        leaderboard.push({
+            name: username,
+            score: totalScore
+        });
+    }
+
+    leaderboard.sort(
+        (a,b) => b.score - a.score
+    );
+
+    localStorage.setItem(
+        "leaderboard",
+        JSON.stringify(leaderboard)
+    );
+
+    document.getElementById("quizScreen")
+    .style.display = "none";
+
+    document.getElementById("resultScreen")
+    .style.display = "block";
+
+    document.getElementById("finalScore")
+    .innerText = score;
+
+    document.getElementById("correctCount")
+    .innerText = correctAnswers;
+
+    document.getElementById("percentage")
+    .innerText =
+    Math.round(
+        (correctAnswers / questions.length) * 100
+    );
+
+    const board =
+    document.getElementById("finalLeaderboard");
+
+    board.innerHTML = "";
+
+    leaderboard.forEach((player,index)=>{
+
+        board.innerHTML += `
+        <div style="
+        padding:10px;
+        border-bottom:1px solid #ddd;
+        ">
+            #${index+1}
+            ${player.name}
+            - ${player.score} poin
+        </div>
+        `;
+    });
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>

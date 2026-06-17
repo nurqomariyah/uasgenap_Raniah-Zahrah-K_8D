@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduQuiz - Login</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#0f172a,#1e3a8a);
+}
+
+.login-box{
+    width:350px;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(10px);
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+    color:white;
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+p{
+    margin-bottom:20px;
+    opacity:0.8;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    margin-bottom:15px;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#38bdf8;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#0ea5e9;
+    transform:scale(1.03);
+}
+
+#error{
+    color:#ff8a8a;
+    margin-top:10px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="login-box">
+    <h1>EduQuiz</h1>
+
+    <input type="text" id="username" placeholder="Username">
+
+    <button onclick="login()">Login</button>
+
+    <p id="error"></p>
+</div>
+
+<script>
+if(localStorage.getItem("username")){
+    window.location.href = "index.html";
+}
+
+function login(){
+
+    const username =
+    document.getElementById("username")
+    .value.trim();
+
+    if(username === ""){
+
+        document.getElementById("error")
+        .innerText =
+        "Masukkan username terlebih dahulu!";
+
+        return;
+    }
+
+    localStorage.setItem(
+        "username",
+        username
+    );
+
+    window.location.href =
+    "index.html";
+}
+
+document.getElementById("username")
+.addEventListener("keypress", function(event){
+
+    if(event.key === "Enter"){
+        login();
+    }
+
+});
+</script>
+
+</body>
+</html>

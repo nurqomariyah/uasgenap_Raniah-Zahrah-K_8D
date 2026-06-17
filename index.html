@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduQuiz - Beranda</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#f4f6fb;
+    min-height:100vh;
+}
+
+html,body {
+    width:100%;
+    overflow-x:hidden;
+}
+
+header{
+    background:#4f46e5;
+    color:white;
+    padding:20px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+header h1{
+    font-size:30px;
+}
+
+.profile-btn{
+    font-size:24px;
+    cursor:pointer;
+}
+
+.container{
+    width:90%;
+    max-width:900px;
+    margin:40px auto;
+}
+
+.card-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+}
+
+.subject-card{
+    background:white;
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    transition:0.3s;
+}
+
+.subject-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+@media(max-width:768px){
+    .card-grid{
+        grid-template-columns:1fr;
+    }
+}
+
+.subject-card h2{
+    margin-bottom:15px;
+    color:#4f46e5;
+}
+
+.level-btn{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    border-radius:10px;
+    background:#4f46e5;
+    color:white;
+    cursor:pointer;
+    font-size:15px;
+}
+
+.level-btn:hover{
+    background:#4338ca;
+}
+
+.logout{
+    width:100%;
+    margin-top:15px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#ef4444;
+    color:white;
+    cursor:pointer;
+}
+
+.trophy{
+    position:fixed;
+    right:25px;
+    bottom:25px;
+    width:65px;
+    height:65px;
+    border-radius:50%;
+    background:#f59e0b;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:28px;
+    cursor:pointer;
+    box-shadow:0 5px 15px rgba(0,0,0,.3);
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,.5);
+}
+
+.modal-content{
+    background:white;
+    width:90%;
+    max-width:500px;
+    margin:20px auto;
+    padding:25px;
+    border-radius:20px;
+    max-height:90vh;
+    overflow-y:auto;
+}
+
+.close{
+    float:right;
+    font-size:25px;
+    cursor:pointer;
+}
+
+.history-item{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+.rank-item{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+.total-score{
+    font-size:20px;
+    font-weight:bold;
+    color:#4f46e5;
+    margin:10px 0;
+}
+
+.profile-btn{
+    font-size:30px;
+    cursor:pointer;
+    user-select:none;
+}
+
+@media(max-width:480px){
+
+    header{
+        padding:15px;
+    }
+
+    header h1{
+        font-size:24px;
+    }
+
+    .subject-card{
+        padding:15px;
+    }
+
+    .level-btn{
+        font-size:14px;
+    }
+
+    .trophy{
+        width:55px;
+        height:55px;
+        font-size:24px;
+        right:15px;
+        bottom:15px;
+    }
+
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>EduQuiz</h1>
+    <div class="profile-btn" onclick="openProfile()">👤</div>
+</header>
+
+<div class="container">
+
+    <div class="card-grid">
+
+        <div class="subject-card">
+            <h2 style="text-align:center;">📘 Matematika</h2>
+            <button class="level-btn" onclick="startQuiz('Matematika',1)">Level 1</button>
+            <button class="level-btn" onclick="startQuiz('Matematika',2)">Level 2</button>
+            <button class="level-btn" onclick="startQuiz('Matematika',3)">Level 3</button>
+        </div>
+
+        <div class="subject-card">
+            <h2 style="text-align:center;">🔬 IPA</h2>
+            <button class="level-btn" onclick="startQuiz('IPA',1)">Level 1</button>
+            <button class="level-btn" onclick="startQuiz('IPA',2)">Level 2</button>
+            <button class="level-btn" onclick="startQuiz('IPA',3)">Level 3</button>
+        </div>
+
+        <div class="subject-card">
+            <h2 style="text-align:center;">🌏 IPS</h2>
+            <button class="level-btn" onclick="startQuiz('IPS',1)">Level 1</button>
+            <button class="level-btn" onclick="startQuiz('IPS',2)">Level 2</button>
+            <button class="level-btn" onclick="startQuiz('IPS',3)">Level 3</button>
+        </div>
+
+        <div class="subject-card">
+            <h2 style="text-align:center;">📚 English</h2>
+            <button class="level-btn" onclick="startQuiz('English',1)">Level 1</button>
+            <button class="level-btn" onclick="startQuiz('English',2)">Level 2</button>
+            <button class="level-btn" onclick="startQuiz('English',3)">Level 3</button>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="trophy" onclick="openLeaderboard()">
+    🏆
+</div>
+
+<div class="modal" id="profileModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('profileModal')">&times;</span>
+
+        <h2>Profil Pemain</h2>
+
+        <p><strong>Nama:</strong></p>
+        <p id="profileName"></p>
+
+        <div class="total-score">
+            Total Skor: <span id="profileScore">0</span>
+        </div>
+
+        <h3>Riwayat Permainan</h3>
+        <div id="historyList"></div>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<div class="modal" id="leaderboardModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('leaderboardModal')">&times;</span>
+
+        <h2>🏆 Leaderboard</h2>
+
+        <div id="leaderboardList"></div>
+    </div>
+</div>
+
+<script>
+
+let username = localStorage.getItem("username");
+
+if(!username){
+
+    username = prompt("Masukkan Username:");
+
+    if(!username || username.trim() === ""){
+        username = "Player";
+    }
+
+    localStorage.setItem("username", username);
+}
+
+let totalScore =
+parseInt(
+    localStorage.getItem(
+        username + "_totalScore"
+    )
+) || 0;
+
+let history =
+JSON.parse(
+    localStorage.getItem(
+        username + "_history"
+    )
+) || [];
+
+let leaderboard =
+JSON.parse(localStorage.getItem("leaderboard")) || [];
+
+function startQuiz(subject, level){
+
+    localStorage.setItem("currentSubject", subject);
+    localStorage.setItem("currentLevel", level);
+
+    window.location.href = "quiz.html";
+}
+
+function updateLeaderboard(){
+
+    leaderboard =
+    JSON.parse(localStorage.getItem("leaderboard")) || [];
+
+    const playerIndex =
+    leaderboard.findIndex(
+        player => player.name === username
+    );
+
+    if(playerIndex >= 0){
+        leaderboard[playerIndex].score = totalScore;
+    }else{
+        leaderboard.push({
+            name:username,
+            score:totalScore
+        });
+    }
+
+    leaderboard.sort(
+        (a,b)=>b.score-a.score
+    );
+
+    localStorage.setItem(
+        "leaderboard",
+        JSON.stringify(leaderboard)
+    );
+}
+
+function openProfile(){
+
+    document.getElementById("profileName")
+    .textContent = username;
+
+    document.getElementById("profileScore")
+    .textContent = totalScore;
+
+    const historyList =
+    document.getElementById("historyList");
+
+    historyList.innerHTML = "";
+
+    if(history.length === 0){
+        historyList.innerHTML =
+        "<p>Belum ada riwayat permainan.</p>";
+    }
+
+    history.slice().reverse().forEach(item=>{
+
+        historyList.innerHTML += `
+        <div class="history-item">
+            <strong>${item.subject}</strong>
+            - Level ${item.level}
+            <br>
+            Skor: ${item.score}
+            <br>
+            ${item.date}
+        </div>
+        `;
+    });
+
+    document.getElementById("profileModal")
+    .style.display="block";
+}
+
+function logout(){
+
+    localStorage.removeItem("username");
+
+    window.location.href = "login.html";
+}
+
+function openLeaderboard(){
+
+    leaderboard =
+    JSON.parse(localStorage.getItem("leaderboard")) || [];
+
+    leaderboard.sort(
+        (a,b)=>b.score-a.score
+    );
+
+    const list =
+    document.getElementById("leaderboardList");
+
+    list.innerHTML = "";
+
+    if(leaderboard.length === 0){
+        list.innerHTML =
+        "<p>Belum ada data leaderboard.</p>";
+    }
+
+    leaderboard.forEach((player,index)=>{
+
+        list.innerHTML += `
+        <div class="rank-item">
+            <strong>#${index+1}</strong>
+            ${player.name}
+            — ${player.score} poin
+        </div>
+        `;
+    });
+
+    document.getElementById("leaderboardModal")
+    .style.display="block";
+}
+
+function closeModal(id){
+    document.getElementById(id)
+    .style.display="none";
+}
+
+window.onclick = function(event){
+
+    if(event.target.classList.contains("modal")){
+        event.target.style.display="none";
+    }
+}
+
+updateLeaderboard();
+
+</script>
+
+</body>
+</html>
